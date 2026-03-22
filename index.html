@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>HIROKI TERMINAL</title>
+
+<!-- PWA Meta -->
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HIROKI">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#000000">
+<meta name="application-name" content="HIROKI TERMINAL">
+
+<!-- Inline Manifest -->
+
+<script>
+const manifest = {
+  name: "HIROKI TERMINAL",
+  short_name: "HIROKI",
+  description: "Investment Research & Portfolio Management Terminal",
+  start_url: "./hiroki-terminal.html",
+  display: "standalone",
+  orientation: "any",
+  background_color: "#000000",
+  theme_color: "#000000",
+  icons: [
+    { src: "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="108" fill="#000"/><text x="256" y="320" font-family="system-ui,-apple-system,sans-serif" font-size="240" font-weight="800" fill="#0a84ff" text-anchor="middle">H</text></svg>'), sizes: "512x512", type: "image/svg+xml" },
+    { src: "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#000"/><text x="96" y="125" font-family="system-ui,-apple-system,sans-serif" font-size="100" font-weight="800" fill="#0a84ff" text-anchor="middle">H</text></svg>'), sizes: "192x192", type: "image/svg+xml" }
+  ]
+};
+const blob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
+const manifestURL = URL.createObjectURL(blob);
+const link = document.createElement('link');
+link.rel = 'manifest';
+link.href = manifestURL;
+document.head.appendChild(link);
+</script>
+
+<!-- Apple Touch Icon (inline SVG via canvas) -->
+
+<script>
+(function(){
+  const canvas = document.createElement('canvas');
+  canvas.width = 180; canvas.height = 180;
+  const ctx = canvas.getContext('2d');
+  // Black rounded rect background
+  ctx.fillStyle = '#000000';
+  ctx.beginPath();
+  ctx.roundRect(0, 0, 180, 180, 36);
+  ctx.fill();
+  // Blue "H" letter
+  ctx.fillStyle = '#0a84ff';
+  ctx.font = '800 110px system-ui, -apple-system, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('H', 90, 95);
+  // Create link
+  const iconLink = document.createElement('link');
+  iconLink.rel = 'apple-touch-icon';
+  iconLink.href = canvas.toDataURL('image/png');
+  document.head.appendChild(iconLink);
+  // Also set favicon
+  const fav = document.createElement('link');
+  fav.rel = 'icon';
+  fav.type = 'image/png';
+  fav.href = canvas.toDataURL('image/png');
+  document.head.appendChild(fav);
+})();
+</script>
+
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Apple-dark inspired palette */
+  --bg-0: #000000;
+  --bg-1: #0d0d0f;
+  --bg-2: #161618;
+  --bg-3: #1c1c1e;
+  --bg-card: #1c1c1e;
+  --bg-card-hover: #242426;
+  --bg-elevated: #2c2c2e;
+  --border: rgba(255,255,255,0.06);
+  --border-strong: rgba(255,255,255,0.1);
+  --shadow-card: 0 1px 3px rgba(0,0,0,0.4), 0 4px 12px rgba(0,0,0,0.3);
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+
+/* Text */
+–tx-0: #f5f5f7;
+–tx-1: #a1a1a6;
+–tx-2: #6e6e73;
+–tx-3: #48484a;
+
+/* Accents - refined, Apple-like */
+–accent: #0a84ff;
+–accent-d: rgba(10,132,255,0.12);
+–green: #30d158;
+–green-d: rgba(48,209,88,0.12);
+–red: #ff453a;
+–red-d: rgba(255,69,58,0.12);
+–yellow: #ffd60a;
+–yellow-d: rgba(255,214,10,0.12);
+–orange: #ff9f0a;
+–orange-d: rgba(255,159,10,0.12);
+–purple: #bf5af2;
+–purple-d: rgba(191,90,242,0.12);
+–cyan: #64d2ff;
+–cyan-d: rgba(100,210,255,0.12);
+–teal: #6ac4dc;
+–teal-d: rgba(106,196,220,0.12);
+
+/* Typography */
+–mono: ‘JetBrains Mono’, ‘SF Mono’, monospace;
+–sans: -apple-system, BlinkMacSystemFont, ‘Noto Sans JP’, ‘Helvetica Neue’, sans-serif;
+
+/* Radius */
+–r-sm: 8px;
+–r-md: 12px;
+–r-lg: 16px;
+}
+
+- { margin:0; padding:0; box-sizing:border-box; }
+  body {
+  background:var(–bg-0); color:var(–tx-0); font-family:var(–sans); font-size:13px;
+  overflow:hidden; height:100vh; height:100dvh; display:flex; flex-direction:column;
+  -webkit-font-smoothing:antialiased;
+  padding-top:env(safe-area-inset-top);
+  padding-bottom:env(safe-area-inset-bottom);
+  padding-left:env(safe-area-inset-left);
+  padding-right:env(safe-area-inset-right);
+  }
+
+/* Standalone mode (PWA) adjustments */
+@media (display-mode: standalone) {
+.topbar { padding-top:4px; }
+}
+@media (display-mode: standalone) and (max-width: 768px) {
+.main-tabs button { padding:8px 10px; font-size:11px; }
+.cmdbar { height:36px; }
+}
+
+/* ===== TOPBAR ===== */
+.topbar {
+display:flex; align-items:center; justify-content:space-between;
+height:48px; padding:0 20px;
+background:rgba(13,13,15,0.85);
+backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+border-bottom:1px solid var(–border);
+flex-shrink:0; z-index:10;
+}
+.topbar-left { display:flex; align-items:center; gap:24px; }
+.logo { font-family:var(–mono); font-weight:700; font-size:13px; letter-spacing:2.5px; color:var(–tx-0); }
+.logo span { color:var(–tx-3); font-weight:400; letter-spacing:1px; }
+
+.main-tabs { display:flex; gap:2px; }
+.main-tabs button {
+background:transparent; border:none; color:var(–tx-2);
+font-family:var(–sans); font-size:12px; font-weight:500;
+padding:8px 14px; cursor:pointer; border-radius:var(–r-sm);
+transition:all 0.2s; position:relative; letter-spacing:0.2px;
+}
+.main-tabs button:hover { color:var(–tx-1); background:rgba(255,255,255,0.04); }
+.main-tabs button.active { color:var(–tx-0); background:rgba(255,255,255,0.08); }
+.main-tabs button .dot { position:absolute; top:7px; right:7px; width:5px; height:5px; border-radius:50%; background:var(–red); }
+
+.topbar-right { display:flex; align-items:center; gap:16px; }
+.live-dot { width:6px; height:6px; border-radius:50%; background:var(–green); animation:pulse 2s infinite; }
+.clock-label { font-family:var(–mono); font-size:11px; color:var(–tx-2); }
+
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+/* ===== COMMAND BAR ===== */
+.cmdbar {
+display:flex; align-items:center; height:40px; padding:0 20px;
+background:var(–bg-1); border-bottom:1px solid var(–border);
+flex-shrink:0; gap:10px;
+}
+.cmdbar .icon { color:var(–tx-3); font-size:14px; }
+.cmdbar input {
+flex:1; background:transparent; border:none; color:var(–tx-0);
+font-family:var(–sans); font-size:13px; font-weight:400; outline:none;
+}
+.cmdbar input::placeholder { color:var(–tx-3); }
+.kbd {
+font-family:var(–mono); font-size:10px; color:var(–tx-3);
+background:var(–bg-3); padding:3px 7px; border-radius:5px;
+border:1px solid var(–border-strong);
+}
+
+/* ===== TAB CONTENT ===== */
+.tab-content { flex:1; overflow:hidden; display:none; }
+.tab-content.active { display:flex; flex-direction:column; }
+
+/* ===== SUB TABS ===== */
+.sub-tabs {
+display:flex; padding:8px 20px; gap:6px;
+background:var(–bg-1); border-bottom:1px solid var(–border);
+flex-shrink:0;
+}
+.sub-tabs button {
+background:transparent; border:none; color:var(–tx-2);
+font-family:var(–sans); font-size:12px; font-weight:500;
+padding:6px 14px; cursor:pointer; border-radius:20px;
+transition:all 0.2s;
+}
+.sub-tabs button:hover { background:rgba(255,255,255,0.04); color:var(–tx-1); }
+.sub-tabs button.active { background:rgba(255,255,255,0.1); color:var(–tx-0); }
+
+/* ===== LAYOUTS ===== */
+.layout-3col { display:grid; grid-template-columns:280px 1fr 300px; gap:0; flex:1; overflow:hidden; }
+.layout-2col { display:grid; grid-template-columns:300px 1fr; gap:0; flex:1; overflow:hidden; }
+.layout-2even { display:grid; grid-template-columns:1fr 1fr; gap:0; flex:1; overflow:hidden; }
+.layout-full { flex:1; overflow:hidden; display:flex; flex-direction:column; }
+
+/* ===== PANEL ===== */
+.panel {
+display:flex; flex-direction:column; overflow:hidden;
+border-right:1px solid var(–border);
+}
+.panel:last-child { border-right:none; }
+
+.panel-h {
+display:flex; align-items:center; justify-content:space-between;
+padding:14px 16px 10px; flex-shrink:0;
+}
+.panel-t { font-size:12px; font-weight:600; color:var(–tx-1); letter-spacing:0.3px; }
+.panel-b { flex:1; overflow-y:auto; padding:0 0 12px; }
+.panel-b::-webkit-scrollbar { width:0; }
+
+/* ===== BADGE ===== */
+.badge {
+font-family:var(–mono); font-size:10px; font-weight:600;
+padding:3px 8px; border-radius:6px; letter-spacing:0.3px;
+}
+.b-accent { background:var(–accent-d); color:var(–accent); }
+.b-green { background:var(–green-d); color:var(–green); }
+.b-red { background:var(–red-d); color:var(–red); }
+.b-yellow { background:var(–yellow-d); color:var(–yellow); }
+.b-orange { background:var(–orange-d); color:var(–orange); }
+.b-purple { background:var(–purple-d); color:var(–purple); }
+.b-cyan { background:var(–cyan-d); color:var(–cyan); }
+.b-teal { background:var(–teal-d); color:var(–teal); }
+.b-muted { background:rgba(255,255,255,0.06); color:var(–tx-2); }
+
+.up { color:var(–green); }
+.dn { color:var(–red); }
+
+/* ===== CARD ROW (metric cards) ===== */
+.card-row { display:flex; gap:10px; padding:16px; flex-shrink:0; overflow-x:auto; }
+.m-card {
+background:var(–bg-card); border-radius:var(–r-md);
+padding:14px 16px; flex:1; min-width:140px;
+border:1px solid var(–border);
+transition:background 0.15s;
+}
+.m-card:hover { background:var(–bg-card-hover); }
+.m-label { font-size:11px; color:var(–tx-2); margin-bottom:6px; font-weight:500; }
+.m-val { font-family:var(–mono); font-size:20px; font-weight:700; color:var(–tx-0); }
+.m-sub { font-family:var(–mono); font-size:11px; margin-top:4px; font-weight:500; }
+
+/* ===== FUND CARDS ===== */
+.fund-row { display:flex; gap:10px; padding:16px 16px 0; flex-shrink:0; }
+.fund-card {
+flex:1; background:var(–bg-card); border-radius:var(–r-md);
+padding:16px; border:1px solid var(–border);
+}
+.fund-name { font-size:11px; font-weight:600; color:var(–tx-2); margin-bottom:10px; display:flex; align-items:center; gap:8px; letter-spacing:0.3px; }
+.fund-nav { font-family:var(–mono); font-size:24px; font-weight:700; color:var(–tx-0); }
+.fund-stat { display:flex; justify-content:space-between; margin-top:8px; }
+.fund-stat .lbl { font-size:11px; color:var(–tx-3); }
+.fund-stat .val { font-family:var(–mono); font-size:12px; font-weight:500; }
+
+/* ===== TABLE ===== */
+.tbl { width:100%; border-collapse:collapse; }
+.tbl th {
+font-size:11px; color:var(–tx-3); font-weight:500;
+padding:10px 14px; text-align:left;
+border-bottom:1px solid var(–border-strong);
+position:sticky; top:0; background:var(–bg-1); z-index:1;
+letter-spacing:0.2px;
+}
+.tbl th.r, .tbl td.r { text-align:right; }
+.tbl td {
+font-family:var(–mono); font-size:12px; padding:10px 14px;
+border-bottom:1px solid var(–border); color:var(–tx-1);
+}
+.tbl tr { transition:background 0.1s; }
+.tbl tr:hover td { background:rgba(255,255,255,0.02); }
+.tbl .tk { font-weight:600; color:var(–tx-0); }
+.tbl tr.flagged td { background:var(–yellow-d); }
+
+/* ===== ALERT ITEM ===== */
+.alert-item {
+display:flex; align-items:flex-start; gap:12px;
+padding:12px 16px; border-bottom:1px solid var(–border);
+transition:background 0.1s; cursor:pointer;
+}
+.alert-item:hover { background:rgba(255,255,255,0.02); }
+.alert-dot { width:8px; height:8px; border-radius:50%; margin-top:5px; flex-shrink:0; }
+.alert-body { flex:1; }
+.alert-title { font-size:12.5px; color:var(–tx-0); line-height:1.5; font-weight:400; }
+.alert-meta { font-size:11px; color:var(–tx-3); margin-top:4px; display:flex; gap:10px; }
+
+/* ===== NEWS ===== */
+.news-item {
+padding:12px 16px; border-bottom:1px solid var(–border);
+cursor:pointer; transition:background 0.1s;
+}
+.news-item:hover { background:rgba(255,255,255,0.02); }
+.news-item.holding { border-left:3px solid var(–accent); padding-left:13px; }
+.news-top { display:flex; align-items:center; gap:8px; margin-bottom:4px; }
+.news-src { font-family:var(–mono); font-size:10px; color:var(–accent); font-weight:600; }
+.news-time { font-size:11px; color:var(–tx-3); }
+.news-hl { font-size:12.5px; color:var(–tx-0); line-height:1.55; font-weight:400; }
+.news-tags { display:flex; gap:4px; margin-top:6px; }
+
+/* ===== HEATMAP ===== */
+.heatmap { display:grid; grid-template-columns:repeat(4,1fr); gap:4px; padding:12px 16px; }
+.hm-cell {
+padding:10px 6px; text-align:center; border-radius:var(–r-sm);
+cursor:pointer; transition:transform 0.1s;
+}
+.hm-cell:hover { transform:scale(1.04); }
+.hm-cell .hm-n { font-size:10px; color:rgba(255,255,255,0.7); font-weight:500; }
+.hm-cell .hm-v { font-family:var(–mono); font-size:12px; font-weight:600; color:#fff; margin-top:2px; }
+
+/* ===== CHART ===== */
+.chart-wrap { flex:1; padding:0 16px 16px; display:flex; flex-direction:column; min-height:0; }
+.chart-top { display:flex; align-items:center; justify-content:space-between; padding:12px 0 8px; }
+.chart-top h3 { font-size:16px; font-weight:700; letter-spacing:-0.2px; }
+.chart-top .sub { font-family:var(–mono); font-size:11px; color:var(–tx-2); margin-left:10px; }
+.tf-btns { display:flex; gap:2px; }
+.tf-btns button {
+background:transparent; border:none; color:var(–tx-3);
+font-size:11px; font-weight:500; padding:5px 10px;
+cursor:pointer; border-radius:6px; transition:all 0.15s;
+}
+.tf-btns button.active { background:rgba(255,255,255,0.08); color:var(–tx-0); }
+.chart-box {
+flex:1; background:var(–bg-card); border-radius:var(–r-md);
+border:1px solid var(–border); overflow:hidden;
+position:relative; min-height:160px;
+}
+.chart-box canvas { width:100%; height:100%; }
+
+/* ===== FILTER BAR ===== */
+.filter-bar {
+display:flex; align-items:center; gap:8px;
+padding:12px 16px; flex-wrap:wrap; flex-shrink:0;
+border-bottom:1px solid var(–border);
+}
+.chip {
+font-size:12px; font-weight:500; padding:6px 14px;
+border-radius:20px; background:var(–bg-3); color:var(–tx-2);
+border:1px solid var(–border); cursor:pointer; transition:all 0.15s;
+}
+.chip:hover { border-color:var(–border-strong); color:var(–tx-1); }
+.chip.on { background:var(–accent-d); border-color:var(–accent); color:var(–accent); }
+
+/* ===== RISK GAUGE ===== */
+.gauge-row { display:flex; gap:10px; padding:16px; flex-shrink:0; }
+.gauge-card {
+flex:1; background:var(–bg-card); border-radius:var(–r-md);
+padding:14px 16px; border:1px solid var(–border); text-align:center;
+}
+.gauge-label { font-size:11px; color:var(–tx-2); font-weight:500; }
+.gauge-bar { height:4px; background:var(–bg-elevated); border-radius:2px; margin:10px 0 8px; overflow:hidden; }
+.gauge-fill { height:100%; border-radius:2px; transition:width 0.8s ease; }
+.gauge-val { font-family:var(–mono); font-size:18px; font-weight:700; }
+
+/* ===== VALUATION CARDS ===== */
+.val-row { display:flex; gap:10px; padding:8px 16px 16px; flex-shrink:0; flex-wrap:wrap; }
+.val-card {
+flex:1; min-width:100px; background:var(–bg-card); border-radius:var(–r-sm);
+padding:10px 12px; border:1px solid var(–border);
+}
+.val-card .v-label { font-size:10px; color:var(–tx-3); margin-bottom:4px; }
+.val-card .v-val { font-family:var(–mono); font-size:15px; font-weight:600; }
+
+/* ===== INSIGHT CARD ===== */
+.insight-item {
+padding:12px 16px; border-bottom:1px solid var(–border);
+}
+.insight-item .i-badge { margin-bottom:6px; }
+.insight-item .i-text { font-size:12.5px; color:var(–tx-1); line-height:1.55; }
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+.fade { animation:fadeIn 0.4s ease both; }
+.fade:nth-child(1) { animation-delay:0.03s; }
+.fade:nth-child(2) { animation-delay:0.06s; }
+.fade:nth-child(3) { animation-delay:0.09s; }
+.fade:nth-child(4) { animation-delay:0.12s; }
+.fade:nth-child(5) { animation-delay:0.15s; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width:1100px) { .layout-3col { grid-template-columns:240px 1fr 260px; } }
+</style>
+
+</head>
+<body>
+
+<!-- TOPBAR -->
+
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="logo">HIROKI<span> TERMINAL</span></div>
+    <div class="main-tabs" id="mainTabs">
+      <button class="active" data-tab="overview">Overview</button>
+      <button data-tab="market">Market</button>
+      <button data-tab="screening">Screening</button>
+      <button data-tab="research">Research</button>
+      <button data-tab="portfolio">Portfolio</button>
+      <button data-tab="risk">Risk</button>
+      <button data-tab="execution">Execution</button>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="live-dot"></div>
+    <span class="clock-label" id="clock">--:--</span>
+  </div>
+</div>
+
+<!-- COMMAND BAR -->
+
+<div class="cmdbar">
+  <span class="icon">⌕</span>
+  <input type="text" placeholder="Search ticker, run command, or ask AI..." id="cmdInput">
+  <span class="kbd">⌘K</span>
+</div>
+
+<!-- ========== TAB: OVERVIEW ========== -->
+
+<div class="tab-content active" id="tab-overview">
+  <div class="fund-row" id="ovFunds"></div>
+  <div class="layout-3col">
+    <div class="panel">
+      <div class="panel-h"><span class="panel-t">Alerts</span><span class="badge b-red" id="alertCount">5</span></div>
+      <div class="panel-b" id="ovAlerts"></div>
+    </div>
+    <div class="panel" style="display:flex;flex-direction:column;">
+      <div class="card-row" id="ovMetrics"></div>
+      <div class="panel-h"><span class="panel-t">Top P&L Movers</span><span class="badge b-muted">ALL FUNDS</span></div>
+      <div class="panel-b" id="ovMovers"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><span class="panel-t">News</span><span class="badge b-accent">LIVE</span></div>
+      <div class="panel-b" id="ovNews"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== TAB: MARKET ========== -->
+
+<div class="tab-content" id="tab-market">
+  <div class="card-row" id="mktMetrics"></div>
+  <div class="layout-2col">
+    <div class="panel">
+      <div class="panel-h"><span class="panel-t">Sectors</span><span class="badge b-green">S&P 500</span></div>
+      <div class="panel-b">
+        <div class="heatmap" id="mktHeatmap"></div>
+        <div class="panel-h"><span class="panel-t">Global Indices</span></div>
+        <div id="mktIndices"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="chart-wrap">
+        <div class="chart-top"><div><h3 id="mktChartTitle">S&P 500</h3></div><div class="tf-btns"><button>1D</button><button class="active">1M</button><button>3M</button><button>1Y</button></div></div>
+        <div class="chart-box"><canvas id="mktChart"></canvas></div>
+      </div>
+      <div class="panel-h"><span class="panel-t">Macro</span></div>
+      <div class="panel-b" id="mktMacro" style="max-height:180px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== TAB: SCREENING ========== -->
+
+<div class="tab-content" id="tab-screening">
+  <div class="filter-bar" id="scrFilters"></div>
+  <div class="layout-full">
+    <div class="panel-h"><span class="panel-t">Results</span><span class="badge b-accent" id="scrCount">24 matches</span></div>
+    <div class="panel-b" id="scrResults" style="flex:1;"></div>
+  </div>
+</div>
+
+<!-- ========== TAB: RESEARCH ========== -->
+
+<div class="tab-content" id="tab-research">
+  <div class="layout-3col">
+    <div class="panel">
+      <div class="panel-h"><span class="panel-t">Watchlist</span><span class="badge b-muted">12</span></div>
+      <div class="panel-b" id="resWatch"></div>
+    </div>
+    <div class="panel">
+      <div class="chart-wrap">
+        <div class="chart-top"><div><h3 id="resChartTk">NVDA</h3><span class="sub">NASDAQ · Semiconductors</span></div><div class="tf-btns"><button>1D</button><button class="active">1M</button><button>1Y</button></div></div>
+        <div class="chart-box"><canvas id="resChart"></canvas></div>
+      </div>
+      <div class="val-row" id="resVals"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><span class="panel-t">AI Analysis</span><span class="badge b-purple">CLAUDE</span></div>
+      <div class="panel-b" id="resInsights"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== TAB: PORTFOLIO ========== -->
+
+<div class="tab-content" id="tab-portfolio">
+  <div class="sub-tabs" id="pfTabs">
+    <button class="active" data-pf="all">All Funds</button>
+    <button data-pf="lo">Long Only</button>
+    <button data-pf="mn">Market Neutral</button>
+    <button data-pf="ls">Long / Short</button>
+  </div>
+  <div class="fund-row" id="pfFunds"></div>
+  <div class="layout-full">
+    <div class="panel-h"><span class="panel-t">Positions</span><span class="badge b-muted" id="pfCount">--</span></div>
+    <div class="panel-b" id="pfPos" style="flex:1;"></div>
+  </div>
+</div>
+
+<!-- ========== TAB: RISK ========== -->
+
+<div class="tab-content" id="tab-risk">
+  <div class="sub-tabs" id="rkTabs">
+    <button class="active" data-rk="all">All Funds</button>
+    <button data-rk="lo">Long Only</button>
+    <button data-rk="mn">Market Neutral</button>
+    <button data-rk="ls">Long / Short</button>
+  </div>
+  <div class="gauge-row" id="rkGauges"></div>
+  <div class="layout-2even">
+    <div class="panel">
+      <div class="panel-h"><span class="panel-t">Exposure</span></div>
+      <div class="panel-b" id="rkExposure"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><span class="panel-t">Risk Alerts</span><span class="badge b-red">3</span></div>
+      <div class="panel-b" id="rkAlerts"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== TAB: EXECUTION ========== -->
+
+<div class="tab-content" id="tab-execution">
+  <div class="sub-tabs" id="exTabs">
+    <button class="active" data-ex="all">All Funds</button>
+    <button data-ex="lo">Long Only</button>
+    <button data-ex="mn">Market Neutral</button>
+    <button data-ex="ls">Long / Short</button>
+  </div>
+  <div class="card-row" id="exMetrics"></div>
+  <div class="layout-2even">
+    <div class="panel">
+      <div class="panel-h"><span class="panel-t">Pending Orders</span><span class="badge b-yellow" id="exPendCt">--</span></div>
+      <div class="panel-b" id="exPending"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><span class="panel-t">Execution Log</span><span class="badge b-green">TODAY</span></div>
+      <div class="panel-b" id="exLog"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+const F = {
+  lo:{name:'Long Only',abbr:'L/O',color:'var(--accent)',cd:'var(--accent-d)'},
+  mn:{name:'Market Neutral',abbr:'M/N',color:'var(--purple)',cd:'var(--purple-d)'},
+  ls:{name:'Long/Short',abbr:'L/S',color:'var(--teal)',cd:'var(--teal-d)'},
+};
+const fSum = {
+  lo:{nav:'$842.3M',ret:'+12.4%',sh:1.82,pos:47,gr:'98.2%',net:'96.1%'},
+  mn:{nav:'$315.6M',ret:'+6.8%',sh:2.14,pos:62,gr:'187.4%',net:'+2.3%'},
+  ls:{nav:'$528.1M',ret:'+18.2%',sh:1.56,pos:54,gr:'142.6%',net:'+68.4%'},
+};
+const H = [
+  {t:'NVDA',n:'NVIDIA',px:924.56,c:3.42,f:['lo','ls'],s:'Semi',mc:'2.28T',pe:34.2,w:{lo:8.2,ls:6.1},side:'LONG',pnl:'+$2.4M'},
+  {t:'AAPL',n:'Apple',px:213.25,c:-0.87,f:['lo'],s:'Tech',mc:'3.31T',pe:28.6,w:{lo:6.5},side:'',pnl:'-$340K'},
+  {t:'MSFT',n:'Microsoft',px:441.82,c:1.23,f:['lo','mn'],s:'Tech',mc:'3.28T',pe:35.1,w:{lo:5.8,mn:4.2},side:'',pnl:'+$890K'},
+  {t:'7203.T',n:'トヨタ',px:3842,c:-1.12,f:['lo','ls'],s:'Auto',mc:'¥43.2T',pe:10.8,w:{lo:4.1,ls:3.2},side:'LONG',pnl:'-$1.1M'},
+  {t:'GOOGL',n:'Alphabet',px:178.45,c:2.15,f:['lo','mn','ls'],s:'Tech',mc:'2.19T',pe:23.4,w:{lo:4.8,mn:3.6,ls:5.2},side:'LONG',pnl:'+$1.8M'},
+  {t:'6758.T',n:'ソニー',px:13250,c:2.87,f:['lo','ls'],s:'Tech',mc:'¥16.8T',pe:17.2,w:{lo:3.5,ls:4.8},side:'LONG',pnl:'+$920K'},
+  {t:'TSLA',n:'Tesla',px:248.32,c:-3.45,f:['ls'],s:'Auto',mc:'791B',pe:62.3,w:{ls:4.5},side:'SHORT',pnl:'+$1.6M'},
+  {t:'8306.T',n:'三菱UFJ',px:1823,c:0.45,f:['lo','mn'],s:'Fin',mc:'¥22.1T',pe:11.4,w:{lo:3.2,mn:5.1},side:'',pnl:'+$220K'},
+  {t:'9984.T',n:'SBG',px:9245,c:4.21,f:['ls'],s:'Tech',mc:'¥13.4T',pe:18.9,w:{ls:5.6},side:'LONG',pnl:'+$3.1M'},
+  {t:'AMZN',n:'Amazon',px:192.67,c:0.68,f:['lo','mn'],s:'Tech',mc:'2.01T',pe:42.1,w:{lo:5.1,mn:3.8},side:'',pnl:'+$410K'},
+  {t:'META',n:'Meta',px:512.40,c:-1.85,f:['mn','ls'],s:'Tech',mc:'1.30T',pe:24.8,w:{mn:4.5,ls:3.9},side:'SHORT',pnl:'+$780K'},
+  {t:'6861.T',n:'キーエンス',px:67500,c:-0.33,f:['lo'],s:'Tech',mc:'¥16.4T',pe:38.7,w:{lo:2.8},side:'',pnl:'-$85K'},
+];
+
+const alerts = [
+  {color:'var(--red)',title:'7203.T P&L急落 -$1.1M — 円高で自動車セクター全体に圧力',meta:'L/O -0.8% | L/S -0.4%',time:'12m'},
+  {color:'var(--yellow)',title:'L/O Tech exposure 42.3% — 上限40%を超過中',meta:'Risk → Exposure',time:'28m'},
+  {color:'var(--accent)',title:'日銀4月会合で追加利上げ検討 — JPY銘柄影響注視',meta:'8306.T, 7203.T, 6758.T',time:'34m'},
+  {color:'var(--green)',title:'9984.T +4.21% — AI portfolio急騰でL/S P&L +$3.1M',meta:'L/S best performer',time:'1h'},
+  {color:'var(--yellow)',title:'M/N Beta drift 0.12 → 0.18 — ヘッジ調整を推奨',meta:'Risk → M/N',time:'2h'},
+];
+
+const news = [
+  {src:'BLOOMBERG',time:'2m',hl:'NVIDIA Announces Next-Gen Blackwell Ultra Architecture at GTC 2026',tags:['NVDA'],hold:true},
+  {src:'NIKKEI',time:'18m',hl:'日銀、4月政策決定会合で追加利上げ検討の可能性',tags:['JPY'],hold:true},
+  {src:'REUTERS',time:'34m',hl:'Apple finalizing deal for AI chip production with TSMC 2nm process',tags:['AAPL'],hold:true},
+  {src:'FT',time:'1h',hl:'US-China semiconductor tensions escalate as new export controls target AI chips',tags:['GEO'],hold:false},
+  {src:'WSJ',time:'2h',hl:'SoftBank Vision Fund posts record quarterly gain on AI portfolio surge',tags:['9984.T'],hold:true},
+  {src:'NIKKEI',time:'3h',hl:'キーエンス、FA事業で中国市場シェア拡大 — 新製品投入加速',tags:['6861.T'],hold:true},
+  {src:'CNBC',time:'4h',hl:'Tesla faces headwinds in European market as BYD expands aggressively',tags:['TSLA'],hold:true},
+];
+
+const sectors = [{n:'TECH',v:1.8},{n:'HLTH',v:-0.4},{n:'FIN',v:0.9},{n:'ENRG',v:-1.2},{n:'CONS',v:0.3},{n:'INDU',v:0.6},{n:'MATL',v:-0.7},{n:'UTIL',v:0.2},{n:'RE',v:-0.5},{n:'COMM',v:1.1},{n:'STPL',v:0.1},{n:'SEMI',v:2.4}];
+const indices = [{n:'S&P 500',v:'5,832',c:'+0.83%',u:true},{n:'NASDAQ',v:'18,456',c:'+1.12%',u:true},{n:'Nikkei 225',v:'40,124',c:'+1.24%',u:true},{n:'TOPIX',v:'2,812',c:'+0.92%',u:true},{n:'Euro Stoxx',v:'5,123',c:'-0.18%',u:false},{n:'HSI',v:'17,845',c:'-0.62%',u:false}];
+const macro = [{n:'USD/JPY',v:'152.34',c:'-0.12%',u:false},{n:'EUR/USD',v:'1.0842',c:'+0.05%',u:true},{n:'US 10Y',v:'4.28%',c:'+2bps',u:false},{n:'JGB 10Y',v:'1.12%',c:'+1bp',u:false},{n:'VIX',v:'14.82',c:'-3.2%',u:true},{n:'Gold',v:'$2,342',c:'+0.8%',u:true},{n:'WTI',v:'$78.45',c:'-1.1%',u:false},{n:'BTC',v:'$68,420',c:'+2.4%',u:true}];
+const scrFilters = ['P/E < 20','ROE > 15%','Mkt Cap > $10B','Tech','Japan','Div > 2%'];
+const scrData = [{t:'8306.T',n:'三菱UFJ',s:'Fin',pe:11.4,roe:8.2,mc:'¥22.1T',dy:'3.4%',mom:'+12%'},{t:'7203.T',n:'トヨタ',s:'Auto',pe:10.8,roe:11.6,mc:'¥43.2T',dy:'2.8%',mom:'+5%'},{t:'GOOGL',n:'Alphabet',s:'Tech',pe:23.4,roe:28.4,mc:'$2.19T',dy:'0.5%',mom:'+18%'},{t:'MSFT',n:'Microsoft',s:'Tech',pe:35.1,roe:38.2,mc:'$3.28T',dy:'0.7%',mom:'+14%'},{t:'8058.T',n:'三菱商事',s:'Trade',pe:9.2,roe:14.8,mc:'¥10.2T',dy:'3.1%',mom:'+8%'},{t:'6501.T',n:'日立',s:'Indu',pe:18.4,roe:12.1,mc:'¥14.8T',dy:'1.2%',mom:'+22%'}];
+const insights = [{l:'MOMENTUM',b:'b-green',t:'Strong breakout above 50-day MA. Volume confirms uptrend. RSI 68 — bullish but watching overbought territory.'},{l:'VALUATION',b:'b-yellow',t:'FWD P/E 34.2x vs 5Y avg 42.1x. EV/EBITDA compressed post-earnings. Relative value attractive vs semi peers.'},{l:'CATALYST',b:'b-accent',t:'GTC 2026 keynote Mar 28. Blackwell Ultra details + datacenter rev guidance. Consensus $43.2B (+87% YoY).'},{l:'RISK',b:'b-red',t:'China export restrictions may impact Q3. CHIPS Act timeline uncertain. AMD MI300X competitive dynamics.'}];
+const rGauges = [{n:'VaR (95%)',v:'$4.2M',p:65,c:'var(--yellow)'},{n:'Max Drawdown',v:'-8.4%',p:42,c:'var(--green)'},{n:'Beta',v:'0.84',p:56,c:'var(--accent)'},{n:'Sharpe',v:'1.72',p:78,c:'var(--green)'}];
+const rExposure = [{n:'Technology',lo:'42.3%',mn:'28.1%',ls:'38.4%',flag:true},{n:'Financials',lo:'15.8%',mn:'22.4%',ls:'12.2%'},{n:'Automotive',lo:'12.2%',mn:'8.6%',ls:'14.8%'},{n:'Healthcare',lo:'8.4%',mn:'15.2%',ls:'10.1%'},{n:'Japan',lo:'24.6%',mn:'18.2%',ls:'22.1%'},{n:'US',lo:'68.2%',mn:'72.4%',ls:'65.8%'}];
+const rAlerts = [{c:'var(--red)',t:'L/O Tech 42.3% — exceeds 40% limit',s:'HIGH'},{c:'var(--yellow)',t:'M/N Beta 0.18 — drifting from neutral',s:'MED'},{c:'var(--yellow)',t:'L/S gross 142.6% — approaching 150% cap',s:'MED'}];
+const pOrders = [{t:'AMD',side:'BUY',qty:'5,000',px:'$162.50',fund:'L/S',type:'LIMIT',st:'PENDING'},{t:'8035.T',side:'BUY',qty:'2,000',px:'¥24,800',fund:'L/O',type:'LIMIT',st:'PENDING'},{t:'TSLA',side:'SELL',qty:'3,000',px:'$245.00',fund:'L/S',type:'STOP',st:'PENDING'},{t:'6758.T',side:'BUY',qty:'4,000',px:'¥13,100',fund:'L/O',type:'LIMIT',st:'WORKING'}];
+const eLog = [{t:'NVDA',side:'BUY',qty:'2,000',px:'$918.40',fund:'L/O',time:'10:24'},{t:'META',side:'SELL',qty:'4,500',px:'$514.20',fund:'L/S',time:'10:18'},{t:'9984.T',side:'BUY',qty:'8,000',px:'¥9,180',fund:'L/S',time:'09:42'},{t:'GOOGL',side:'BUY',qty:'3,000',px:'$177.80',fund:'M/N',time:'09:35'},{t:'8306.T',side:'BUY',qty:'15,000',px:'¥1,818',fund:'L/O',time:'09:12'}];
+
+// ===== HELPERS =====
+const $=id=>document.getElementById(id);
+const html=(id,s)=>$(id).innerHTML=s;
+const badge=(cls,txt)=>`<span class="badge ${cls}">${txt}</span>`;
+const fb=(k)=>`<span class="badge" style="background:${F[k].cd};color:${F[k].color}">${F[k].abbr}</span>`;
+
+// ===== RENDER: OVERVIEW =====
+function renderOverview(){
+  html('ovFunds', Object.entries(F).map(([k,f])=>{const d=fSum[k];return`<div class="fund-card fade">
+    <div class="fund-name">${fb(k)} ${f.name}</div>
+    <div class="fund-nav">${d.nav}</div>
+    <div class="fund-stat"><span class="lbl">YTD</span><span class="val ${d.ret[0]==='+'?'up':'dn'}">${d.ret}</span></div>
+    <div class="fund-stat"><span class="lbl">Sharpe</span><span class="val">${d.sh}</span></div>
+    <div class="fund-stat"><span class="lbl">Positions</span><span class="val">${d.pos}</span></div>
+  </div>`;}).join(''));
+
+  html('ovMetrics',[{l:'S&P 500',v:'5,832',s:'+0.83%',u:true},{l:'Nikkei 225',v:'40,124',s:'+1.24%',u:true},{l:'USD/JPY',v:'152.34',s:'-0.12%',u:false},{l:'VIX',v:'14.82',s:'-3.2%',u:true}].map(m=>`<div class="m-card fade"><div class="m-label">${m.l}</div><div class="m-val">${m.v}</div><div class="m-sub ${m.u?'up':'dn'}">${m.s}</div></div>`).join(''));
+
+  html('ovAlerts', alerts.map(a=>`<div class="alert-item fade"><div class="alert-dot" style="background:${a.color}"></div><div class="alert-body"><div class="alert-title">${a.title}</div><div class="alert-meta"><span>${a.meta}</span><span>${a.time}</span></div></div></div>`).join(''));
+
+  const sorted=[...H].sort((a,b)=>{const pv=s=>{const n=parseFloat(s.replace(/[^0-9.\-]/g,''));return s.includes('M')?n*1000:n;};return Math.abs(pv(b.pnl))-Math.abs(pv(a.pnl));});
+  html('ovMovers',`<table class="tbl"><thead><tr><th>Ticker</th><th>Name</th><th class="r">Price</th><th class="r">Chg</th><th class="r">P&L</th><th>Funds</th></tr></thead><tbody>${sorted.slice(0,8).map(h=>`<tr><td class="tk">${h.t}</td><td style="color:var(--tx-2)">${h.n}</td><td class="r">${h.px.toLocaleString()}</td><td class="r ${h.c>=0?'up':'dn'}">${h.c>=0?'+':''}${h.c}%</td><td class="r" style="font-weight:600;color:${h.pnl[0]==='+'?'var(--green)':'var(--red)'}">${h.pnl}</td><td>${h.f.map(fb).join(' ')}</td></tr>`).join('')}</tbody></table>`);
+
+  html('ovNews',news.map(n=>`<div class="news-item ${n.hold?'holding':''} fade"><div class="news-top"><span class="news-src">${n.src}</span><span class="news-time">${n.time}</span>${n.hold?badge('b-accent','HOLDING'):''}</div><div class="news-hl">${n.hl}</div><div class="news-tags">${n.tags.map(t=>badge('b-muted',t)).join(' ')}</div></div>`).join(''));
+}
+
+// ===== RENDER: MARKET =====
+function renderMarket(){
+  html('mktMetrics',[{l:'S&P 500',v:'5,832.45',s:'+0.83%',u:true},{l:'NASDAQ',v:'18,456',s:'+1.12%',u:true},{l:'Nikkei 225',v:'40,124',s:'+1.24%',u:true},{l:'USD/JPY',v:'152.34',s:'-0.12%',u:false}].map(m=>`<div class="m-card fade"><div class="m-label">${m.l}</div><div class="m-val">${m.v}</div><div class="m-sub ${m.u?'up':'dn'}">${m.s}</div></div>`).join(''));
+  html('mktHeatmap',sectors.map(s=>{const i=Math.min(Math.abs(s.v)/3,1);const bg=s.v>=0?`rgba(48,209,88,${0.12+i*0.45})`:`rgba(255,69,58,${0.12+i*0.45})`;return`<div class="hm-cell" style="background:${bg}"><div class="hm-n">${s.n}</div><div class="hm-v">${s.v>=0?'+':''}${s.v}%</div></div>`;}).join(''));
+  html('mktIndices',indices.map(i=>`<div style="display:flex;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--border);"><span style="color:var(--tx-1);font-size:12px">${i.n}</span><span><span style="font-family:var(--mono);font-size:12px;margin-right:12px">${i.v}</span><span class="${i.u?'up':'dn'}" style="font-family:var(--mono);font-size:12px">${i.c}</span></span></div>`).join(''));
+  html('mktMacro',macro.map(m=>`<div style="display:flex;justify-content:space-between;padding:9px 16px;border-bottom:1px solid var(--border);"><span style="color:var(--tx-2);font-size:12px">${m.n}</span><span><span style="font-family:var(--mono);font-size:12px;margin-right:12px">${m.v}</span><span class="${m.u?'up':'dn'}" style="font-family:var(--mono);font-size:12px">${m.c}</span></span></div>`).join(''));
+  drawChart('mktChart','#0a84ff');
+}
+
+// ===== RENDER: SCREENING =====
+function renderScreening(){
+  html('scrFilters',scrFilters.map((f,i)=>`<div class="chip ${i<2?'on':''}">${f}</div>`).join('')+`<div class="chip" style="color:var(--accent);border-color:var(--accent)">+ Filter</div>`);
+  html('scrResults',`<table class="tbl"><thead><tr><th>Ticker</th><th>Name</th><th>Sector</th><th class="r">P/E</th><th class="r">ROE</th><th class="r">Mkt Cap</th><th class="r">Div</th><th class="r">6M</th><th></th></tr></thead><tbody>${scrData.map(s=>`<tr><td class="tk">${s.t}</td><td style="color:var(--tx-2)">${s.n}</td><td style="color:var(--tx-2)">${s.s}</td><td class="r">${s.pe}x</td><td class="r">${s.roe}%</td><td class="r">${s.mc}</td><td class="r">${s.dy}</td><td class="r up">${s.mom}</td><td>${badge('b-accent','Research →')}</td></tr>`).join('')}</tbody></table>`);
+}
+
+// ===== RENDER: RESEARCH =====
+function renderResearch(){
+  html('resWatch',H.map(h=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background 0.1s;" onmouseover="this.style.background='rgba(255,255,255,0.02)'" onmouseout="this.style.background=''">
+    <div><div style="font-family:var(--mono);font-weight:600;font-size:12px">${h.t}</div><div style="font-size:11px;color:var(--tx-3)">${h.n}</div></div>
+    <div style="text-align:right"><div style="font-family:var(--mono);font-size:12px">${h.px.toLocaleString()}</div><div class="${h.c>=0?'up':'dn'}" style="font-family:var(--mono);font-size:11px">${h.c>=0?'+':''}${h.c}%</div></div>
+  </div>`).join(''));
+  html('resVals',[{l:'Mkt Cap',v:'$2.28T'},{l:'P/E (FWD)',v:'34.2x'},{l:'EV/EBITDA',v:'48.7x'},{l:'Rev Growth',v:'+122%'},{l:'Gross Margin',v:'76.2%'},{l:'FCF Yield',v:'2.1%'}].map(v=>`<div class="val-card fade"><div class="v-label">${v.l}</div><div class="v-val">${v.v}</div></div>`).join(''));
+  html('resInsights',insights.map(i=>`<div class="insight-item fade"><div class="i-badge">${badge(i.b,i.l)}</div><div class="i-text">${i.t}</div></div>`).join(''));
+  drawChart('resChart','#ff9f0a');
+}
+
+// ===== RENDER: PORTFOLIO =====
+function renderPortfolio(fund='all'){
+  const fil=fund==='all'?H:H.filter(h=>h.f.includes(fund));
+  $('pfCount').textContent=fil.length+' positions';
+  if(fund==='all'){
+    html('pfFunds',Object.entries(F).map(([k,f])=>{const d=fSum[k];return`<div class="fund-card fade"><div class="fund-name">${fb(k)} ${f.name}</div><div class="fund-nav">${d.nav}</div><div class="fund-stat"><span class="lbl">Gross</span><span class="val">${d.gr}</span></div><div class="fund-stat"><span class="lbl">Net</span><span class="val">${d.net}</span></div></div>`;}).join(''));
+  } else {
+    const d=fSum[fund];const f=F[fund];
+    html('pfFunds',`<div class="fund-card fade" style="flex:1"><div class="fund-name">${fb(fund)} ${f.name}</div><div style="display:flex;gap:28px;margin-top:8px;flex-wrap:wrap;">${[['NAV',d.nav],['YTD',d.ret],['Sharpe',d.sh],['Positions',d.pos],['Gross',d.gr],['Net',d.net]].map(([l,v])=>`<div><div class="m-label">${l}</div><div style="font-family:var(--mono);font-size:18px;font-weight:700">${v}</div></div>`).join('')}</div></div>`);
+  }
+  const showF=fund==='all',showS=fund==='ls'||fund==='all';
+  html('pfPos',`<table class="tbl"><thead><tr><th>Ticker</th><th>Name</th><th>Sector</th>${showS?'<th>Side</th>':''}${showF?'<th>Funds</th>':''}<th class="r">Weight</th><th class="r">Price</th><th class="r">Chg</th><th class="r">P&L</th></tr></thead><tbody>${fil.map(h=>{const w=(h.w[fund]||h.w[h.f[0]]||0)+'%';const sd=h.side||'—';return`<tr><td class="tk">${h.t}</td><td style="color:var(--tx-2)">${h.n}</td><td style="color:var(--tx-2)">${h.s}</td>${showS?`<td>${badge(sd==='LONG'?'b-green':sd==='SHORT'?'b-red':'b-muted',sd)}</td>`:''}${showF?`<td>${h.f.map(fb).join(' ')}</td>`:''}
+  <td class="r">${w}</td><td class="r">${h.px.toLocaleString()}</td><td class="r ${h.c>=0?'up':'dn'}">${h.c>=0?'+':''}${h.c}%</td><td class="r" style="font-weight:600;color:${h.pnl[0]==='+'?'var(--green)':'var(--red)'}">${h.pnl}</td></tr>`;}).join('')}</tbody></table>`);
+}
+
+// ===== RENDER: RISK =====
+function renderRisk(fund='all'){
+  html('rkGauges',rGauges.map(g=>`<div class="gauge-card fade"><div class="gauge-label">${g.n}</div><div class="gauge-bar"><div class="gauge-fill" style="width:${g.p}%;background:${g.c}"></div></div><div class="gauge-val" style="color:${g.c}">${g.v}</div></div>`).join(''));
+  html('rkExposure',`<table class="tbl"><thead><tr><th>Sector / Region</th><th class="r">L/O</th><th class="r">M/N</th><th class="r">L/S</th><th></th></tr></thead><tbody>${rExposure.map(r=>`<tr${r.flag?' class="flagged"':''}><td${r.flag?' style="font-weight:600"':''}>${r.n}</td><td class="r">${r.lo}</td><td class="r">${r.mn}</td><td class="r">${r.ls}</td><td>${r.flag?badge('b-red','LIMIT'):''}</td></tr>`).join('')}</tbody></table>`);
+  html('rkAlerts',rAlerts.map(a=>`<div class="alert-item fade"><div class="alert-dot" style="background:${a.c}"></div><div class="alert-body"><div class="alert-title">${a.t}</div><div class="alert-meta">${badge(a.s==='HIGH'?'b-red':'b-yellow',a.s)}</div></div></div>`).join(''));
+}
+
+// ===== RENDER: EXECUTION =====
+function renderExecution(fund='all'){
+  const po=fund==='all'?pOrders:pOrders.filter(o=>o.fund.replace('/','').replace(' ','').toLowerCase().startsWith(fund));
+  const el2=fund==='all'?eLog:eLog.filter(o=>o.fund.replace('/','').replace(' ','').toLowerCase().startsWith(fund));
+  $('exPendCt').textContent=po.length;
+  html('exMetrics',[{l:'Orders Today',v:po.length+el2.length},{l:'Filled',v:el2.length},{l:'Pending',v:po.length},{l:'Fill Rate',v:Math.round(el2.length/(po.length+el2.length)*100)+'%'}].map(m=>`<div class="m-card fade"><div class="m-label">${m.l}</div><div class="m-val">${m.v}</div></div>`).join(''));
+  html('exPending',`<table class="tbl"><thead><tr><th>Ticker</th><th>Side</th><th class="r">Qty</th><th class="r">Price</th><th>Fund</th><th>Type</th><th>Status</th></tr></thead><tbody>${po.map(o=>`<tr><td class="tk">${o.t}</td><td>${badge(o.side==='BUY'?'b-green':'b-red',o.side)}</td><td class="r">${o.qty}</td><td class="r">${o.px}</td><td>${badge('b-muted',o.fund)}</td><td style="color:var(--tx-2)">${o.type}</td><td>${badge('b-yellow',o.st)}</td></tr>`).join('')}</tbody></table>`);
+  html('exLog',`<table class="tbl"><thead><tr><th>Time</th><th>Ticker</th><th>Side</th><th class="r">Qty</th><th class="r">Price</th><th>Fund</th></tr></thead><tbody>${el2.map(o=>`<tr><td style="color:var(--tx-3)">${o.time}</td><td class="tk">${o.t}</td><td>${badge(o.side==='BUY'?'b-green':'b-red',o.side)}</td><td class="r">${o.qty}</td><td class="r">${o.px}</td><td>${badge('b-muted',o.fund)}</td></tr>`).join('')}</tbody></table>`);
+}
+
+// ===== CHART =====
+function drawChart(id,color){
+  const c=document.getElementById(id);if(!c)return;
+  const p=c.parentElement;c.width=p.clientWidth;c.height=p.clientHeight;
+  const ctx=c.getContext('2d'),w=c.width,h=c.height;
+  const pts=100,data=[];let px=700+Math.random()*100;
+  for(let i=0;i<pts;i++){px+=(Math.random()-0.44)*14;px=Math.max(600,Math.min(960,px));data.push(px);}
+  for(let i=Math.floor(pts*0.6);i<pts;i++){const p2=(i-pts*0.6)/(pts*0.4);data[i]=data[i]*(1-p2*0.25)+920*p2*0.25+data[i]*0.75;}
+  const mn=Math.min(...data)-15,mx=Math.max(...data)+15;
+  const pad={t:20,b:20,l:10,r:10};
+  const x=i=>pad.l+(i/(pts-1))*(w-pad.l-pad.r);
+  const y=v=>pad.t+(1-(v-mn)/(mx-mn))*(h-pad.t-pad.b);
+
+  // Parse color
+  const tc=document.createElement('div');tc.style.color=color;document.body.appendChild(tc);
+  const rc=getComputedStyle(tc).color;document.body.removeChild(tc);
+  const m2=rc.match(/\d+/g);
+
+  const grd=ctx.createLinearGradient(0,0,0,h);
+  if(m2){grd.addColorStop(0,`rgba(${m2[0]},${m2[1]},${m2[2]},0.12)`);grd.addColorStop(1,`rgba(${m2[0]},${m2[1]},${m2[2]},0)`);}
+
+  ctx.beginPath();ctx.moveTo(x(0),y(data[0]));
+  for(let i=1;i<pts;i++){const cx2=(x(i-1)+x(i))/2;ctx.bezierCurveTo(cx2,y(data[i-1]),cx2,y(data[i]),x(i),y(data[i]));}
+  ctx.lineTo(x(pts-1),h);ctx.lineTo(x(0),h);ctx.closePath();ctx.fillStyle=grd;ctx.fill();
+
+  ctx.beginPath();ctx.moveTo(x(0),y(data[0]));
+  for(let i=1;i<pts;i++){const cx2=(x(i-1)+x(i))/2;ctx.bezierCurveTo(cx2,y(data[i-1]),cx2,y(data[i]),x(i),y(data[i]));}
+  ctx.strokeStyle=color;ctx.lineWidth=2;ctx.stroke();
+
+  const lx=x(pts-1),ly=y(data[pts-1]);
+  if(m2){ctx.beginPath();ctx.arc(lx,ly,6,0,Math.PI*2);ctx.fillStyle=`rgba(${m2[0]},${m2[1]},${m2[2]},0.2)`;ctx.fill();}
+  ctx.beginPath();ctx.arc(lx,ly,3,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
+}
+
+// ===== TAB SWITCHING =====
+const tabInit={overview:renderOverview,market:renderMarket,screening:renderScreening,research:renderResearch,portfolio:()=>renderPortfolio('all'),risk:()=>renderRisk('all'),execution:()=>renderExecution('all')};
+let done={};
+
+$('mainTabs').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-tab]');if(!b)return;
+  const t=b.dataset.tab;
+  document.querySelectorAll('.main-tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');
+  document.querySelectorAll('.tab-content').forEach(x=>x.classList.remove('active'));$('tab-'+t).classList.add('active');
+  if(!done[t]&&tabInit[t]){tabInit[t]();done[t]=true;}
+  if(t==='market')setTimeout(()=>drawChart('mktChart','#0a84ff'),60);
+  if(t==='research')setTimeout(()=>drawChart('resChart','#ff9f0a'),60);
+});
+
+// Sub-tabs
+$('pfTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-pf]');if(!b)return;document.querySelectorAll('#pfTabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderPortfolio(b.dataset.pf);});
+$('rkTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-rk]');if(!b)return;document.querySelectorAll('#rkTabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderRisk(b.dataset.rk);});
+$('exTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-ex]');if(!b)return;document.querySelectorAll('#exTabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderExecution(b.dataset.ex);});
+
+// Clock
+function tick(){const n=new Date();const t=new Date(n.toLocaleString('en-US',{timeZone:'Asia/Tokyo'}));const ny=new Date(n.toLocaleString('en-US',{timeZone:'America/New_York'}));const f=d=>d.toTimeString().slice(0,5);$('clock').textContent=`TYO ${f(t)}  ·  NY ${f(ny)}`;}
+tick();setInterval(tick,10000);
+
+// Keyboard
+document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='k'){e.preventDefault();$('cmdInput').focus();}});
+
+// Init
+renderOverview();done.overview=true;
+window.addEventListener('resize',()=>{if(done.market)drawChart('mktChart','#0a84ff');if(done.research)drawChart('resChart','#ff9f0a');});
+
+// ===== PWA: Service Worker (inline) =====
+if ('serviceWorker' in navigator) {
+  const swCode = `
+    const CACHE = 'hiroki-terminal-v1';
+    const ASSETS = [self.location.href];
+    self.addEventListener('install', e => {
+      e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));
+      self.skipWaiting();
+    });
+    self.addEventListener('activate', e => {
+      e.waitUntil(caches.keys().then(keys => Promise.all(
+        keys.filter(k => k !== CACHE).map(k => caches.delete(k))
+      )));
+      self.clients.claim();
+    });
+    self.addEventListener('fetch', e => {
+      e.respondWith(
+        fetch(e.request).catch(() => caches.match(e.request))
+      );
+    });
+  `;
+  const swBlob = new Blob([swCode], { type: 'application/javascript' });
+  const swURL = URL.createObjectURL(swBlob);
+  navigator.serviceWorker.register(swURL).then(reg => {
+    console.log('HIROKI TERMINAL: SW registered', reg.scope);
+  }).catch(err => {
+    console.log('SW registration skipped (expected in some contexts):', err.message);
+  });
+}
+
+// Detect standalone mode
+if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
+  document.body.classList.add('pwa-standalone');
+  console.log('HIROKI TERMINAL: Running as PWA');
+}
+</script>
+
+</body>
+</html>
